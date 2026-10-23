@@ -1,0 +1,9 @@
+{
+  "name": "okf",
+  "version": "1.2.0",
+  "description": "Open Knowledge Format (OKF) tooling: scaffold a repository as a knowledge bundle that works the same across harnesses (Claude Code, Codex, Copilot, …) — a harness-neutral AGENTS.md, Roadmap/ToDo steering, session resume/checkpoint playbooks for cheap session resumption, a bundle checker and an auto-provenance git hook.",
+  "author": {
+    "name": "Juan Manuel Serrano",
+    "email": "juanmanuel.serrano@hablapps.com"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "jserranohidalgo",
+  "description": "The okf plugin for Claude Code: Open Knowledge Format bundles that work the same across agent harnesses",
+  "owner": {
+    "name": "Juan Manuel Serrano"
+  },
+  "plugins": [
+    {
+      "name": "okf",
+      "version": "1.2.0",
+      "description": "Open Knowledge Format (OKF) tooling: scaffold a repository as a knowledge bundle that works the same across harnesses (Claude Code, Codex, Copilot, …) — a harness-neutral AGENTS.md, Roadmap/ToDo steering, session resume/checkpoint playbooks for cheap session resumption, a bundle checker and an auto-provenance git hook.",
+      "author": {
+        "name": "Juan Manuel Serrano"
+      },
+      "category": "productivity",
+      "source": "./plugins/okf"
+    }
+  ]
+}
