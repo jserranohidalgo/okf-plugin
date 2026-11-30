@@ -16,7 +16,7 @@ Instructions for any AI agent (or human) working in this repository. Harness-neu
 
 ## Starting a session
 
-Follow [`.okf/resume.md`](.okf/resume.md). In short: read two files before doing anything else.
+Follow [`.okf/resume.md`](.okf/resume.md). In short: make sure the clone is in step with its remote (`sh .okf/sync-check.sh`), then read two files before doing anything else.
 
 - **[`ToDo.md`](ToDo.md)** — start here. Its **Resume here** line names the current focus and the next concrete action; the rest is what is pending and what is done.
 - **[`Roadmap.md`](Roadmap.md)** — the big picture: the top-level goals, the state of each, and where each one's results live.
@@ -27,7 +27,7 @@ As you work, keep `ToDo.md` current — update **Resume here**, add new pending 
 
 ## Ending a session
 
-Follow [`.okf/checkpoint.md`](.okf/checkpoint.md) before you stop: persist anything that exists only in the conversation, update `ToDo.md` and `Roadmap.md`, rewrite the **Resume here** line, and run `python3 .okf/check.py`. A session that ends without a checkpoint costs the next one an hour of re-derivation.
+Follow [`.okf/checkpoint.md`](.okf/checkpoint.md) before you stop: persist anything that exists only in the conversation, update `ToDo.md` and `Roadmap.md`, rewrite the **Resume here** line, run `python3 .okf/check.py`, commit and push. A session that ends without a checkpoint costs the next one an hour of re-derivation.
 
 ### What goes where
 

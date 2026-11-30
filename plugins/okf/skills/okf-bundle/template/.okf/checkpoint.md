@@ -21,3 +21,5 @@ Every step is idempotent. Skip a step only when it genuinely does not apply.
 8. **Run the checks:** `python3 .okf/check.py`. Fix what is cheap to fix; add anything else to `ToDo.md`. The checks are advisory — a partial bundle is expected.
 
 9. **Commit.** The pre-commit hook stamps provenance for newly added files in `log.md`.
+
+10. **Push, and confirm it landed:** `sh .okf/sync-check.sh` must report the bundle in step with its remote. A checkpoint that stays on one machine is not a checkpoint for a session anywhere else: it resumes from the remote, and silently forks the history. If the repository has no remote, or pushing is not yours to do, say so in your report instead of skipping the step quietly.

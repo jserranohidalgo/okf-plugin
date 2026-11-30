@@ -28,6 +28,7 @@ DEST=".git/hooks/pre-commit"
 
 [ -f "$SRC" ] || { echo "install: $SRC not found" >&2; exit 1; }
 chmod +x "$SRC"
+[ -f .okf/sync-check.sh ] && chmod +x .okf/sync-check.sh
 
 if [ -e "$DEST" ] && [ ! -L "$DEST" ]; then
   echo "install: $DEST already exists and is not a symlink — leaving it alone." >&2
@@ -58,14 +59,35 @@ install_harness() {
         echo "created:   CLAUDE.md"
       fi
       # AGENTS.md rules out harness memory; this switches Claude Code's off for the project.
+      # And it runs the remote check at session start, so a stale clone is seen before any work.
       mkdir -p .claude
       if [ ! -e .claude/settings.json ]; then
-        printf '{\n  "autoMemoryEnabled": false\n}\n' > .claude/settings.json
-        echo "created:   .claude/settings.json (auto-memory off)"
-      elif grep -q '"autoMemoryEnabled"' .claude/settings.json; then
-        echo "kept:      .claude/settings.json (already sets autoMemoryEnabled)"
+        cat > .claude/settings.json <<'JSON'
+{
+  "autoMemoryEnabled": false,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/.okf/sync-check.sh\"", "timeout": 60 }
+        ]
+      }
+    ]
+  }
+}
+JSON
+        echo "created:   .claude/settings.json (auto-memory off, sync-check at session start)"
       else
-        echo "notice:    .claude/settings.json exists — add \"autoMemoryEnabled\": false to it by hand"
+        if grep -q '"autoMemoryEnabled"' .claude/settings.json; then
+          echo "kept:      .claude/settings.json (already sets autoMemoryEnabled)"
+        else
+          echo "notice:    .claude/settings.json exists — add \"autoMemoryEnabled\": false to it by hand"
+        fi
+        if grep -q 'sync-check.sh' .claude/settings.json; then
+          echo "kept:      .claude/settings.json (already runs sync-check.sh)"
+        else
+          echo "notice:    .claude/settings.json exists — add a SessionStart hook running: sh \"\$CLAUDE_PROJECT_DIR/.okf/sync-check.sh\""
+        fi
       fi
       ;;
     codex)

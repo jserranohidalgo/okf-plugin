@@ -40,4 +40,4 @@ Nothing here depends on Claude Code once a repository is scaffolded: `AGENTS.md`
 
 ## Provenance
 
-This plugin is published from Habla Computing's internal plugin marketplace. This copy corresponds to `okf` 1.2.0.
+This plugin is published from Habla Computing's internal plugin marketplace. This copy corresponds to `okf` 1.3.0.

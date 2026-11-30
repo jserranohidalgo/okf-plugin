@@ -36,6 +36,7 @@ This skill scaffolds one shape of repository — a **project**, with a goal and 
 - `.okf/` — the tooling, versioned in the bundle and harness-neutral:
   - `resume.md`, `checkpoint.md` — the session playbooks (see below).
   - `check.py` — advisory bundle checks.
+  - `sync-check.sh` — is this clone (and the sibling clones in `.okf/siblings`) in step with its remote?
   - `hooks/pre-commit`, `install.sh` — provenance hook and the per-clone installer.
   - `concept-template.md`, `area-index-template.md`, `decision-template.md`, `README.md`.
 
@@ -59,8 +60,8 @@ Keep the split honest; collapsing it is the common failure.
 
 Persisting results and leaving a resume point is the discipline the whole scaffold rests on, and stating it in `AGENTS.md` is not enough to make it happen. Two playbooks make it executable:
 
-- **`.okf/checkpoint.md`** — run before stopping. Survey the diff; **find the results that exist only in the conversation and write them where they belong** (the step that matters — the rest is bookkeeping); update ToDo Done/pending; rewrite the `Resume here` line for someone who was not there; update Roadmap state; register new concept docs; run the checks; commit.
-- **`.okf/resume.md`** — run at session start. ToDo (resume point) → Roadmap (that goal's state) → the documents they point at, and nothing else yet; never re-derive what a concept doc already holds; report the orientation *before* working, so a wrong resume point is caught in the first minute.
+- **`.okf/checkpoint.md`** — run before stopping. Survey the diff; **find the results that exist only in the conversation and write them where they belong** (the step that matters — the rest is bookkeeping); update ToDo Done/pending; rewrite the `Resume here` line for someone who was not there; update Roadmap state; register new concept docs; run the checks; commit; push, and confirm with `sync-check.sh` that it landed.
+- **`.okf/resume.md`** — run at session start. `sync-check.sh` first — a clone that is worked in without being pulled drifts without a symptom, and the resume point it shows is stale; then ToDo (resume point) → Roadmap (that goal's state) → the documents they point at, and nothing else yet; never re-derive what a concept doc already holds; report the orientation *before* working, so a wrong resume point is caught in the first minute.
 
 They are plain markdown in the bundle, not harness features, so a Codex or Copilot session follows the same procedure. For the same reason `AGENTS.md` rules out a harness's own memory feature, both as a place to write and as a source to read. A memory is a second, private bundle that no other tool or person can see, and it undoes the harness heterogeneity the scaffold exists for. `/okf-resume` and `/okf-checkpoint` are the Claude Code affordance for them and nothing more.
 
@@ -106,7 +107,7 @@ Keep `AGENTS.md` short and imperative: it is prepended to every session in every
 
 2. **Check for collisions.** For each template file, check whether it already exists in the target. Never clobber an existing `AGENTS.md`, `README.md`, `Roadmap.md`, etc. — if one exists, show the user the difference and ask whether to merge, skip, or overwrite that file. Copy the rest.
 
-3. **Copy the template tree** from this skill's `template/` directory into the target root, preserving the `.okf/` subtree and dotfiles. Copy `.okf/hooks/pre-commit` and `.okf/install.sh` with their executable bit set.
+3. **Copy the template tree** from this skill's `template/` directory into the target root, preserving the `.okf/` subtree and dotfiles. Copy `.okf/hooks/pre-commit`, `.okf/install.sh`, `.okf/check.py` and `.okf/sync-check.sh` with their executable bit set.
 
 4. **Optional — interview first.** For a new or thinly-documented project, ask before filling anything in: what are we producing · what does *done* look like · the first two or three goals · **what we are explicitly not doing**. That last answer earns its own line in `README.md`: scope drift is the failure mode agents cause most reliably, and one sentence of non-goals prevents more of it than a page of approach. Skip this entirely when the repo already answers these questions, or when the user just wants the files.
 
@@ -116,7 +117,7 @@ Keep `AGENTS.md` short and imperative: it is prepended to every session in every
 
 7. **Trim the optional sections of `AGENTS.md`.** The "Writing markdown" section (single-physical-line paragraphs) matters only when the target renderer treats a single newline as a hard break — keep it if so, delete it otherwise. Delete the repo-local-tooling section unless the repo ships a skill or script of its own, and the decision-records section unless the user opts into that convention. Shorter is better here.
 
-8. **Install.** Ask which harnesses the user works in, then run `sh .okf/install.sh --harness=<theirs>` from the repo root — that installs the hook and creates the pointer files. Plain `sh .okf/install.sh` installs the hook only. `CLAUDE.md` already ships in the template.
+8. **Install.** Ask which harnesses the user works in, then run `sh .okf/install.sh --harness=<theirs>` from the repo root — that installs the hook and creates the pointer files; for `claude` it also adds a `SessionStart` hook that runs `.okf/sync-check.sh`. If the bundle is read against other clones (a model, a shared library), list them in `.okf/siblings`, one relative path per line. Plain `sh .okf/install.sh` installs the hook only. `CLAUDE.md` already ships in the template.
 
 9. **Run `python3 .okf/check.py`** and act on it: it will list every placeholder you left unfilled and every link that points nowhere. Leave the bundle clean apart from findings that are genuinely future work.
 
